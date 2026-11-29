@@ -207,4 +207,34 @@ describe('rescoreStoredHand', () => {
     };
     expect(() => rescoreStoredHand(row)).toThrow(/no payers/);
   });
+  it('corrects a mis-scanned chow in place and keeps the dealer bonus (prod hand 677)', () => {
+    // Scanned as 7-8-9 Bam, actually 6-7-8: Semi Mixed 1s or 9s (4) drops and
+    // No 1s or 9s with Honors (1) applies instead (16 -> 13).
+    const stored: StoredHandRow = {
+      melds: [
+        { type: 'pong', tiles: ['Nw', 'Nw', 'Nw'], concealed: false },
+        { type: 'kong', tiles: ['Ww', 'Ww', 'Ww', 'Ww'], concealed: false },
+        { type: 'pair', tiles: ['Gd', 'Gd'], concealed: true, winTile: 'Gd' },
+        { type: 'chow', tiles: ['9b', '7b', '8b'], concealed: true },
+        { type: 'pong', tiles: ['Wd', 'Wd', 'Wd'], concealed: false },
+        { type: 'flower', tiles: ['F', 'F', 'F'], concealed: false },
+      ],
+      method: 'discard',
+      winnerId: 'min',
+      handValue: 16,
+      appliedRules: [
+        { name: 'flower', points: 3 }, { name: 'dragonPong', points: 1 }, { name: 'windPong', points: 1 },
+        { name: 'windKong', points: 2 }, { name: 'canOnlyWinWithOne', points: 1 },
+        { name: 'semiPure', points: 4 }, { name: 'semiMixed19s', points: 4 },
+      ],
+      scores: { min: 17, kurtis: -17 },
+    };
+    expect(rescoreStoredHand(stored).handValue).toBe(16);
+    const corrected = stored.melds.map(m => m.type === 'chow' ? { ...m, tiles: ['6b', '7b', '8b'] } : m);
+    const result = rescoreStoredHand({ ...stored, melds: corrected });
+    expect(result.handValue).toBe(13);
+    expect(result.appliedRules.some(r => r.name === 'semiMixed19s')).toBe(false);
+    expect(result.appliedRules.some(r => r.name === 'no19sWithHonors')).toBe(true);
+    expect(result.scores).toEqual({ min: 14, kurtis: -14 });
+  });
 });

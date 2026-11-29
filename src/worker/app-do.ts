@@ -5,6 +5,8 @@ import { eq, sql } from 'drizzle-orm';
 import * as schema from './schema.ts';
 import { computeScoredHand, type ScoredHand } from '../mahjong/session.ts';
 import { rescoreStoredHand } from '../mahjong/rescore.ts';
+import { isHandReady } from '../mahjong/hand.ts';
+import { validateHand } from '../mahjong/meld.ts';
 import type { Hand, Win } from '../mahjong/types.ts';
 
 interface Env {
@@ -122,6 +124,56 @@ export class AppDO extends DurableObject<Env> {
     }
     if (apply && changed.length > 0) this.broadcast({ type: 'hands-changed' });
     return { applied: apply, total: rows.length, unchanged, changed, anomalies };
+  }
+
+  /**
+   * Replace a stored hand's melds (e.g. a mis-scanned tile) and rescore it in
+   * place, so it keeps its id, timestamp, timing and photo. Dry run by default.
+   */
+  async editHandMelds(id: number, melds: Hand['melds'], apply: boolean) {
+    const row = this.ctx.storage.sql.exec<{
+      winner_id: string | null; method: string; hand_value: number;
+      applied_rules: string; melds: string; scores: string;
+    }>(`SELECT winner_id, method, hand_value, applied_rules, melds, scores FROM hands WHERE id = ?`, id).toArray()[0];
+    if (!row) throw new Error(`hand ${id} not found`);
+    if (!row.winner_id) throw new Error('hand has no winner_id');
+    const problems = validateHand({ melds });
+    if (problems.length) throw new Error(`invalid meld ${problems[0].meld}: ${problems[0].message}`);
+    if (!isHandReady({ melds })) throw new Error('melds do not form a complete hand');
+    if (!melds.some(m => m.winTile !== undefined)) throw new Error('no meld carries the winning tile');
+
+    const oldRules = JSON.parse(row.applied_rules);
+    const oldScores = JSON.parse(row.scores);
+    const result = rescoreStoredHand({
+      melds, method: row.method as Win['method'], winnerId: row.winner_id,
+      handValue: row.hand_value, appliedRules: oldRules, scores: oldScores,
+    });
+    if (apply) {
+      this.ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS hands_edit_backup (
+        id INTEGER NOT NULL,
+        backed_up_at TEXT NOT NULL,
+        melds TEXT NOT NULL,
+        hand_value REAL NOT NULL,
+        applied_rules TEXT NOT NULL,
+        scores TEXT NOT NULL
+      )`);
+      this.ctx.storage.sql.exec(
+        `INSERT INTO hands_edit_backup (id, backed_up_at, melds, hand_value, applied_rules, scores) VALUES (?, ?, ?, ?, ?, ?)`,
+        id, new Date().toISOString(), row.melds, row.hand_value, row.applied_rules, row.scores
+      );
+      this.ctx.storage.sql.exec(
+        `UPDATE hands SET melds = ?, hand_value = ?, applied_rules = ?, scores = ? WHERE id = ?`,
+        JSON.stringify(melds), result.handValue, JSON.stringify(result.appliedRules), JSON.stringify(result.scores), id
+      );
+      this.broadcast({ type: 'hands-changed' });
+    }
+    return {
+      applied: apply, id,
+      oldMelds: JSON.parse(row.melds), newMelds: melds,
+      oldValue: row.hand_value, newValue: result.handValue,
+      oldRules, newRules: result.appliedRules,
+      oldScores, newScores: result.scores,
+    };
   }
 
   // --- Sessions ---

@@ -248,6 +248,13 @@ async function routeAdmin(app: any, request: Request, pathname: string, env: Env
     }
   }
 
+  const editHand = pathname.match(/^\/api\/admin\/hands\/(\d+)\/melds$/);
+  if (editHand && request.method === 'POST') {
+    const { melds, apply } = await request.json() as { melds?: unknown; apply?: unknown };
+    if (!Array.isArray(melds)) return json({ error: 'melds must be an array' }, 400);
+    return json(await app.editHandMelds(parseInt(editHand[1]), melds, apply === true));
+  }
+
   const deleteHand = pathname.match(/^\/api\/admin\/hands\/(\d+)\/delete$/);
   if (deleteHand && request.method === 'POST') {
     await app.deleteHand(parseInt(deleteHand[1]));
