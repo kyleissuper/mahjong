@@ -936,6 +936,42 @@ describe('scoreHand', () => {
     expect(result.handValue).toBe(3);
   });
 
+  it('a pair entered as exposed still counts in the wait search (prod hand 671)', () => {
+    // 4d 4d 4d 5d in hand: wins on 3d (345 + 44), 5d (444 + 55) and 6d (456 + 44).
+    // The 4d pair was entered in the Exposed row; it must not drop out of the search.
+    const hand: Hand = {
+      melds: [
+        { type: 'chow', tiles: ['5d', '4d', '3d'], concealed: false, winTile: '3d' },
+        { type: 'pair', tiles: ['4d', '4d'], concealed: false },
+        { type: 'chow', tiles: ['6b', '5b', '4b'], concealed: false },
+        { type: 'chow', tiles: ['8c', '7c', '6c'], concealed: false },
+        { type: 'chow', tiles: ['8c', '7c', '6c'], concealed: true },
+      ],
+    };
+    const result = scoreHand(hand, discardWin);
+    expect(result.appliedRules).toEqual([
+      { name: 'allChows', points: 1 },
+      { name: 'doubleChow', points: 1 },
+      { name: 'noFlowersNoHonors', points: 3 },
+      { name: 'no19sNoHonors', points: 3 },
+    ]);
+    expect(result.handValue).toBe(8);
+  });
+
+  it('a pair entered as exposed does not break Clean Doorstep', () => {
+    const hand: Hand = {
+      melds: [
+        { type: 'chow', tiles: ['1b', '2b', '3b'], concealed: true },
+        { type: 'chow', tiles: ['4c', '5c', '6c'], concealed: true },
+        { type: 'pong', tiles: ['7d', '7d', '7d'], concealed: true },
+        { type: 'chow', tiles: ['2d', '3d', '4d'], concealed: true, winTile: '3d' },
+        { type: 'pair', tiles: ['Ew', 'Ew'], concealed: false },
+      ],
+    };
+    const result = scoreHand(hand, discardWin);
+    expect(result.appliedRules.some(r => r.name === 'cleanDoorstep')).toBe(true);
+  });
+
   it('concealed kong stays a fixed set when checking canOnlyWinWithOne', () => {
     // Closed wait 5b _ 7b: only 6b wins; the 8c kong must not be treated as loose tiles
     const hand: Hand = {
@@ -1756,14 +1792,14 @@ describe('scoreHand', () => {
     expect(result.handValue).toBe(44);
   });
 
-  it('doubled train leg — 123, 123, 456, 789 awards the duplicate point (11 pts)', () => {
+  it('doubled train leg — 123, 123, 456, 789 awards the duplicate point (12 pts)', () => {
     const hand: Hand = {
       melds: [
         { type: 'chow', tiles: ['1d', '2d', '3d'], concealed: true },
         { type: 'chow', tiles: ['1d', '2d', '3d'], concealed: true },
         { type: 'chow', tiles: ['4d', '5d', '6d'], concealed: true },
         { type: 'chow', tiles: ['7d', '8d', '9d'], concealed: true, winTile: '7d' },
-        { type: 'pair', tiles: ['3b', '3b'], concealed: false },
+        { type: 'pair', tiles: ['3b', '3b'], concealed: true },
       ],
     };
     const result = scoreHand(hand, discardWin);
@@ -1771,12 +1807,13 @@ describe('scoreHand', () => {
       { name: 'canOnlyWinWithOne', points: 1 },
       { name: 'allChows', points: 1 },
       { name: 'missingSuit', points: 1 },
+      { name: 'cleanDoorstep', points: 1 },
       { name: 'doubleChow', points: 1 },
       { name: 'noFlowersNoHonors', points: 3 },
       { name: 'oneToNineTrain', points: 4 },
     ]);
-    expect(result.handValue).toBe(11);
-    expect(result.scores).toEqual({ A: 11, B: -11, C: 0, D: 0 });
+    expect(result.handValue).toBe(12);
+    expect(result.scores).toEqual({ A: 12, B: -12, C: 0, D: 0 });
   });
 
   it('little and big pong — pongs of 1s and 9s of the same suit (1 pt)', () => {
@@ -1931,20 +1968,21 @@ describe('scoreHand', () => {
   });
 
   it('chows covering 1-9 without the exact 123/456/789 legs are NOT a train (7 pts)', () => {
+    // 1 2 2 3 3 4 5 6 7 8 9 in hand also wins on 4d (123, 234, 456, 789), so no single wait.
     const hand: Hand = {
       melds: [
         { type: 'chow', tiles: ['1d', '2d', '3d'], concealed: true },
         { type: 'chow', tiles: ['2d', '3d', '4d'], concealed: true },
         { type: 'chow', tiles: ['5d', '6d', '7d'], concealed: true },
         { type: 'chow', tiles: ['7d', '8d', '9d'], concealed: true, winTile: '7d' },
-        { type: 'pair', tiles: ['3b', '3b'], concealed: false },
+        { type: 'pair', tiles: ['3b', '3b'], concealed: true },
       ],
     };
     const result = scoreHand(hand, discardWin);
     expect(result.appliedRules).toEqual([
-      { name: 'canOnlyWinWithOne', points: 1 },
       { name: 'allChows', points: 1 },
       { name: 'missingSuit', points: 1 },
+      { name: 'cleanDoorstep', points: 1 },
       { name: 'littleAndBigChow', points: 1 },
       { name: 'noFlowersNoHonors', points: 3 },
     ]);

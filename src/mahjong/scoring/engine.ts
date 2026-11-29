@@ -57,7 +57,9 @@ function normalizeHand(hand: Hand, win: Win): Hand {
     melds: hand.melds.map(meld => ({
       ...meld,
       tiles: meld.type === 'chow' ? [...meld.tiles].sort() : meld.tiles,
-      concealed: win.method !== 'self-pick' && meld.winTile ? false : meld.concealed,
+      concealed: win.method !== 'self-pick' && meld.winTile ? false
+        : meld.type === 'pair' ? true // a pair can't be claimed, so it's always in hand
+        : meld.concealed,
     })),
   };
 }
