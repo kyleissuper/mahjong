@@ -255,6 +255,13 @@ async function routeAdmin(app: any, request: Request, pathname: string, env: Env
     return json(await app.editHandMelds(parseInt(editHand[1]), melds, apply === true));
   }
 
+  const editPayer = pathname.match(/^\/api\/admin\/hands\/(\d+)\/payer$/);
+  if (editPayer && request.method === 'POST') {
+    const { from, to, apply } = await request.json() as { from?: unknown; to?: unknown; apply?: unknown };
+    if (typeof from !== 'string' || typeof to !== 'string') return json({ error: 'from and to must be player ids' }, 400);
+    return json(await app.editHandPayer(parseInt(editPayer[1]), from, to, apply === true));
+  }
+
   const deleteHand = pathname.match(/^\/api\/admin\/hands\/(\d+)\/delete$/);
   if (deleteHand && request.method === 'POST') {
     await app.deleteHand(parseInt(deleteHand[1]));

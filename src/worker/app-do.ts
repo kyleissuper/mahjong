@@ -176,6 +176,41 @@ export class AppDO extends DurableObject<Env> {
     };
   }
 
+  /**
+   * Move a hand's payment from one player to another (wrong discarder picked).
+   * The amount, dealer bonus included, carries over unchanged. Dry run by default.
+   */
+  async editHandPayer(id: number, fromId: string, toId: string, apply: boolean) {
+    const row = this.ctx.storage.sql.exec<{
+      winner_id: string | null; hand_value: number; applied_rules: string; melds: string; scores: string;
+    }>(`SELECT winner_id, hand_value, applied_rules, melds, scores FROM hands WHERE id = ?`, id).toArray()[0];
+    if (!row) throw new Error(`hand ${id} not found`);
+    const scores = JSON.parse(row.scores) as Record<string, number>;
+    if (!(fromId in scores) || scores[fromId] >= 0) throw new Error(`${fromId} is not a payer on hand ${id}`);
+    if (toId in scores) throw new Error(`${toId} is already in hand ${id}`);
+    if (!(await this.getPlayers()).some(p => p.id === toId)) throw new Error(`player ${toId} not found`);
+    const newScores = Object.fromEntries(
+      Object.entries(scores).map(([p, v]) => [p === fromId ? toId : p, v])
+    );
+    if (apply) {
+      this.ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS hands_edit_backup (
+        id INTEGER NOT NULL,
+        backed_up_at TEXT NOT NULL,
+        melds TEXT NOT NULL,
+        hand_value REAL NOT NULL,
+        applied_rules TEXT NOT NULL,
+        scores TEXT NOT NULL
+      )`);
+      this.ctx.storage.sql.exec(
+        `INSERT INTO hands_edit_backup (id, backed_up_at, melds, hand_value, applied_rules, scores) VALUES (?, ?, ?, ?, ?, ?)`,
+        id, new Date().toISOString(), row.melds, row.hand_value, row.applied_rules, row.scores
+      );
+      this.ctx.storage.sql.exec(`UPDATE hands SET scores = ? WHERE id = ?`, JSON.stringify(newScores), id);
+      this.broadcast({ type: 'hands-changed' });
+    }
+    return { applied: apply, id, oldScores: scores, newScores };
+  }
+
   // --- Sessions ---
 
   async createSession(code: string): Promise<void> {
