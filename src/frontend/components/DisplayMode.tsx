@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { DateFilterPills } from './DateFilterPills.tsx';
 import type { DateFilter } from '../../mahjong/history.ts';
+import { leaderboardFromHands } from '../../mahjong/leaderboard.ts';
+import type { ScoredHand } from '../../mahjong/session.ts';
 
 function joinUrl(code: string) { return `${location.origin}/?code=${code}`; }
 function joinUrlShort(code: string) { return `${location.host}/?code=${code}`; }
@@ -44,14 +46,28 @@ export function JoinPanel({ code, variant }: { code: string; variant: 'tv' | 'ca
 /** Full-screen leaderboard for a TV or projector: big rows, QR + link beside them, no app chrome. */
 type Row = { name: string; score: number };
 
-export function DisplayMode({ code, leaderboard, allTimeLeaderboard, dateFilter, onDateFilterChange, onExit, emptyVariant }: {
+/** The most recent day that had hands: its date and top finishers. */
+function lastSession(allHands: ScoredHand[], top = 3): { date: Date; rows: Row[] } | null {
+  let latest: Date | null = null;
+  for (const h of allHands) {
+    const d = new Date(h.timestamp);
+    if (!isNaN(d.getTime()) && (!latest || d > latest)) latest = d;
+  }
+  if (!latest) return null;
+  const key = latest.toDateString();
+  const hands = allHands.filter(h => new Date(h.timestamp).toDateString() === key);
+  return { date: latest, rows: leaderboardFromHands(hands).slice(0, top) };
+}
+
+export function DisplayMode({ code, leaderboard, allTimeLeaderboard, allHands = [], dateFilter, onDateFilterChange, onExit, emptyVariant }: {
   code: string;
   leaderboard: Row[];
   allTimeLeaderboard: Row[];
+  allHands?: ScoredHand[];
   dateFilter: DateFilter; onDateFilterChange: (v: DateFilter) => void;
   onExit: () => void;
   /** PROTOTYPE: which empty-state idea to render before the first hand. */
-  emptyVariant?: 'hero' | 'steps' | 'alltime';
+  emptyVariant?: 'hero' | 'steps' | 'alltime' | 'code' | 'waiting' | 'last' | 'minimal';
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onExit(); };
@@ -61,6 +77,10 @@ export function DisplayMode({ code, leaderboard, allTimeLeaderboard, dateFilter,
 
   // Fit the room: one column up to 6 players, two up to 14, then three. Past
   // what three columns hold at a readable size, the tail is summarised.
+  const heroSvg = useQrSvg(code);
+  const exit = <button className="display-exit" onClick={onExit} title="Esc">Exit display mode</button>;
+
+  // PROTOTYPE empty states, all centred on the join card.
   if (leaderboard.length === 0 && emptyVariant === 'hero') {
     return (
       <div className="display-mode display-mode-hero">
@@ -69,7 +89,68 @@ export function DisplayMode({ code, leaderboard, allTimeLeaderboard, dateFilter,
           <p className="display-hero-sub">Scan to join the session. The leaderboard appears here after the first hand is scored.</p>
           <JoinPanel code={code} variant="tv" />
         </div>
-        <button className="display-exit" onClick={onExit} title="Esc">Exit display mode</button>
+        {exit}
+      </div>
+    );
+  }
+  if (leaderboard.length === 0 && emptyVariant === 'waiting') {
+    return (
+      <div className="display-mode display-mode-hero">
+        <div className="display-hero">
+          <h1 className="display-title">Waiting for the first hand</h1>
+          <p className="display-hero-sub">Scan to join. Standings appear here as soon as a hand is scored.</p>
+          <JoinPanel code={code} variant="tv" />
+        </div>
+        {exit}
+      </div>
+    );
+  }
+  if (leaderboard.length === 0 && emptyVariant === 'minimal') {
+    return (
+      <div className="display-mode display-mode-hero">
+        <div className="display-hero">
+          <JoinPanel code={code} variant="tv" />
+          <p className="display-hero-caption">The leaderboard appears here after the first hand</p>
+        </div>
+        {exit}
+      </div>
+    );
+  }
+  if (leaderboard.length === 0 && emptyVariant === 'code') {
+    return (
+      <div className="display-mode display-mode-hero">
+        <div className="display-join">
+          {heroSvg && <div className="display-join-qr" role="img" aria-label="QR code to join" dangerouslySetInnerHTML={{ __html: heroSvg }} />}
+          <div className="display-join-text">
+            <h1 className="display-title">Scan to join</h1>
+            <div className="display-join-url">{joinUrlShort(code)}</div>
+            <div className="display-join-or">or go to <b>{location.host}</b> and enter the code</div>
+            <div className="display-join-code">{code}</div>
+          </div>
+        </div>
+        {exit}
+      </div>
+    );
+  }
+  if (leaderboard.length === 0 && emptyVariant === 'last') {
+    const last = lastSession(allHands);
+    return (
+      <div className="display-mode display-mode-hero">
+        <div className="display-hero">
+          <JoinPanel code={code} variant="tv" />
+          {last && (
+            <div className="display-last">
+              <span className="display-last-label">Last session · {last.date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+              {last.rows.map((r, i) => (
+                <span key={r.name} className="display-last-row">
+                  <span className="display-last-rank">{i + 1}</span>{r.name}
+                  <b className={r.score >= 0 ? 'pos' : 'neg'}>{r.score > 0 ? '+' : ''}{r.score}</b>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+        {exit}
       </div>
     );
   }

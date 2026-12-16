@@ -2172,6 +2172,24 @@
 .display-hero .display-title { font-size: 3.4rem; }
 .display-hero-sub { font-size: 1.25rem; color: var(--text-secondary); max-width: 520px; margin-bottom: 10px; }
 .display-hero .join-panel-tv { width: 100%; }
+.display-hero-caption { font-size: 1.1rem; color: var(--text-secondary); margin-top: 6px; }
+/* 'code' idea: QR and a very large code side by side, no card. */
+.display-join { display: flex; align-items: center; gap: 72px; }
+.display-join-qr { width: 420px; padding: 18px; background: #fff; border-radius: 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+.display-join-qr svg { display: block; width: 100%; height: auto; }
+.display-join-text { display: flex; flex-direction: column; gap: 14px; }
+.display-join-text .display-title { font-size: 3.6rem; margin-bottom: 8px; }
+.display-join-url { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 1.6rem; color: var(--accent-text); }
+.display-join-or { font-size: 1.15rem; color: var(--text-secondary); margin-top: 10px; }
+.display-join-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 6rem; line-height: 1; letter-spacing: 0.16em; color: var(--text); }
+/* 'last' idea: a one-line recap of the previous session under the card. */
+.display-last { display: flex; align-items: center; gap: 22px; margin-top: 10px; font-size: 1.15rem; color: var(--text-secondary); flex-wrap: wrap; justify-content: center; }
+.display-last-label { font-weight: 600; color: var(--text); }
+.display-last-row { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+.display-last-rank { width: 24px; height: 24px; border-radius: 50%; background: var(--border); font-size: 0.85rem; font-weight: 700; display: inline-grid; place-items: center; color: var(--text-secondary); }
+.display-last-row b { font-family: 'JetBrains Mono', monospace; }
+.display-last-row b.pos { color: var(--accent-text); }
+.display-last-row b.neg { color: var(--red-accent); }
 .display-notice {
   margin: -8px 0 16px;
   padding: 12px 18px;
