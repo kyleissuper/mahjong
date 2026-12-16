@@ -2165,6 +2165,42 @@
 .display-empty { color: var(--text-secondary); font-size: 1.4rem; padding: 24px 0; }
 .display-more { margin-top: 14px; font-size: 1.1rem; color: var(--text-secondary); }
 .display-side { display: flex; align-items: center; justify-content: center; }
+
+/* Empty-state ideas (prototype) */
+.display-mode-hero { grid-template-columns: 1fr; place-items: center; }
+.display-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; max-width: 640px; }
+.display-hero .display-title { font-size: 3.4rem; }
+.display-hero-sub { font-size: 1.25rem; color: var(--text-secondary); max-width: 520px; margin-bottom: 10px; }
+.display-hero .join-panel-tv { width: 100%; }
+.display-notice {
+  margin: -8px 0 16px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+  font-size: 1.1rem;
+}
+.display-steps { list-style: none; display: flex; flex-direction: column; gap: 20px; margin: auto 0; max-width: 720px; }
+.display-step {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 30px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.display-step-n {
+  flex-shrink: 0;
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: #2d8366; color: #fff;
+  font-size: 1.6rem; font-weight: 600;
+}
+.display-step div { display: flex; flex-direction: column; gap: 4px; }
+.display-step b { font-size: 1.7rem; font-weight: 500; }
+.display-step div span { font-size: 1.1rem; color: var(--text-secondary); }
 .display-exit {
   position: absolute;
   right: 20px;

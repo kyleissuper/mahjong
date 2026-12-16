@@ -37,6 +37,7 @@ export function SessionView() {
   // PROTOTYPE: ?display=sidebar / ?display=strip preview the other two options.
   const [displayParam, setDisplayParam] = useState<string | null>(() => new URLSearchParams(location.search).get('display'));
   const displayMode = displayParam !== null && displayParam !== 'sidebar' && displayParam !== 'strip';
+  const emptyVariant = new URLSearchParams(location.search).get('empty') as 'hero' | 'steps' | 'alltime' | null;
   function setDisplayMode(on: boolean) {
     const url = new URL(location.href);
     if (on) url.searchParams.set('display', ''); else url.searchParams.delete('display');
@@ -107,6 +108,8 @@ export function SessionView() {
   if (displayMode) {
     return (
       <DisplayMode code={code} leaderboard={leaderboard}
+        allTimeLeaderboard={leaderboardFromHands(allHands)}
+        emptyVariant={emptyVariant ?? undefined}
         dateFilter={leaderboardDateFilter} onDateFilterChange={setLeaderboardDateFilter}
         onExit={() => { setDisplayMode(false); setView('leaderboard'); }} />
     );

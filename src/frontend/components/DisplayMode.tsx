@@ -42,11 +42,16 @@ export function JoinPanel({ code, variant }: { code: string; variant: 'tv' | 'ca
 }
 
 /** Full-screen leaderboard for a TV or projector: big rows, QR + link beside them, no app chrome. */
-export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange, onExit }: {
+type Row = { name: string; score: number };
+
+export function DisplayMode({ code, leaderboard, allTimeLeaderboard, dateFilter, onDateFilterChange, onExit, emptyVariant }: {
   code: string;
-  leaderboard: { name: string; score: number }[];
+  leaderboard: Row[];
+  allTimeLeaderboard: Row[];
   dateFilter: DateFilter; onDateFilterChange: (v: DateFilter) => void;
   onExit: () => void;
+  /** PROTOTYPE: which empty-state idea to render before the first hand. */
+  emptyVariant?: 'hero' | 'steps' | 'alltime';
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onExit(); };
@@ -56,10 +61,47 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
 
   // Fit the room: one column up to 6 players, two up to 14, then three. Past
   // what three columns hold at a readable size, the tail is summarised.
-  const cols = leaderboard.length <= 6 ? 1 : leaderboard.length <= 14 ? 2 : 3;
+  if (leaderboard.length === 0 && emptyVariant === 'hero') {
+    return (
+      <div className="display-mode display-mode-hero">
+        <div className="display-hero">
+          <h1 className="display-title">Game night</h1>
+          <p className="display-hero-sub">Scan to join the session. The leaderboard appears here after the first hand is scored.</p>
+          <JoinPanel code={code} variant="tv" />
+        </div>
+        <button className="display-exit" onClick={onExit} title="Esc">Exit display mode</button>
+      </div>
+    );
+  }
+
+  if (leaderboard.length === 0 && emptyVariant === 'steps') {
+    return (
+      <div className="display-mode">
+        <section className="display-board">
+          <header className="display-head">
+            <h1 className="display-title">Leaderboard</h1>
+            <DateFilterPills value={dateFilter} onChange={onDateFilterChange} />
+          </header>
+          <ol className="display-steps">
+            <li className="display-step"><span className="display-step-n">1</span><div><b>Scan the code</b><span>Opens the scorer on your phone, already in this session.</span></div></li>
+            <li className="display-step"><span className="display-step-n">2</span><div><b>Score a hand</b><span>Tap Score hand after a win and enter the tiles.</span></div></li>
+            <li className="display-step"><span className="display-step-n">3</span><div><b>Watch the board</b><span>Standings show up here the moment a hand is saved.</span></div></li>
+          </ol>
+        </section>
+        <aside className="display-side"><JoinPanel code={code} variant="tv" /></aside>
+        <button className="display-exit" onClick={onExit} title="Esc">Exit display mode</button>
+      </div>
+    );
+  }
+
+  // PROTOTYPE 'alltime': before today's first hand, show the all-time
+  // standings as a placeholder; the board flips to today's once a hand lands.
+  const usingFallback = leaderboard.length === 0 && emptyVariant === 'alltime' && allTimeLeaderboard.length > 0;
+  const board = usingFallback ? allTimeLeaderboard : leaderboard;
+  const cols = board.length <= 6 ? 1 : board.length <= 14 ? 2 : 3;
   const perCol = cols === 3 ? 9 : 7;
-  const rows = leaderboard.slice(0, cols * perCol);
-  const hidden = leaderboard.length - rows.length;
+  const rows = board.slice(0, cols * perCol);
+  const hidden = board.length - rows.length;
   return (
     <div className="display-mode">
       <section className="display-board">
@@ -67,6 +109,9 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
           <h1 className="display-title">Leaderboard</h1>
           <DateFilterPills value={dateFilter} onChange={onDateFilterChange} />
         </header>
+        {usingFallback && (
+          <p className="display-notice">No hands scored today yet. Showing all-time standings until the first one lands.</p>
+        )}
         <div className={`display-list display-list-${cols}col`}
           style={{
             gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, minmax(0, 1fr))`,
