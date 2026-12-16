@@ -68,7 +68,7 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
           <DateFilterPills value={dateFilter} onChange={onDateFilterChange} />
         </header>
         <div className={`display-list display-list-${cols}col`}
-          style={{ gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, auto)` }}>
+          style={{ gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, minmax(0, 1fr))` }}>
           {rows.map((entry, i) => (
             <div key={entry.name} className={`display-row ${entry.score > 0 ? 'pos' : entry.score < 0 ? 'neg' : ''}`}>
               <span className="display-rank">{i + 1}</span>
