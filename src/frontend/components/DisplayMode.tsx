@@ -54,7 +54,12 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
     return () => window.removeEventListener('keydown', onKey);
   }, [onExit]);
 
-  const rows = leaderboard.slice(0, 12);
+  // Fit the room: one column up to 6 players, two up to 14, then three. Past
+  // what three columns hold at a readable size, the tail is summarised.
+  const cols = leaderboard.length <= 6 ? 1 : leaderboard.length <= 14 ? 2 : 3;
+  const perCol = cols === 3 ? 9 : 7;
+  const rows = leaderboard.slice(0, cols * perCol);
+  const hidden = leaderboard.length - rows.length;
   return (
     <div className="display-mode">
       <section className="display-board">
@@ -62,8 +67,8 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
           <h1 className="display-title">Leaderboard</h1>
           <DateFilterPills value={dateFilter} onChange={onDateFilterChange} />
         </header>
-        <div className={`display-list ${rows.length > 6 ? 'display-list-2col' : ''}`}
-          style={rows.length > 6 ? { gridTemplateRows: `repeat(${Math.ceil(rows.length / 2)}, auto)` } : undefined}>
+        <div className={`display-list display-list-${cols}col`}
+          style={{ gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, auto)` }}>
           {rows.map((entry, i) => (
             <div key={entry.name} className={`display-row ${entry.score > 0 ? 'pos' : entry.score < 0 ? 'neg' : ''}`}>
               <span className="display-rank">{i + 1}</span>
@@ -73,6 +78,7 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
           ))}
           {rows.length === 0 && <p className="display-empty">No rounds played yet</p>}
         </div>
+        {hidden > 0 && <p className="display-more">and {hidden} more</p>}
       </section>
       <aside className="display-side">
         <JoinPanel code={code} variant="tv" />

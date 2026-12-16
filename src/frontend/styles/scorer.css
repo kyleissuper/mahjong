@@ -2123,8 +2123,13 @@
   color: var(--text);
 }
 .display-head .history-date-btn { font-size: 1rem; padding: 8px 18px; }
-.display-list { display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start; }
-.display-list-2col { grid-template-columns: 1fr 1fr; column-gap: 24px; grid-auto-flow: column; }
+.display-list { display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start; grid-auto-flow: column; }
+.display-list-2col { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.display-list-3col { grid-template-columns: 1fr 1fr 1fr; column-gap: 20px; gap: 8px; }
+.display-list-3col .display-row { padding: 12px 18px; gap: 12px; }
+.display-list-3col .display-rank { width: 36px; font-size: 1.1rem; }
+.display-list-3col .display-name, .display-list-3col .display-score { font-size: 1.45rem; }
+.display-more { margin-top: 14px; font-size: 1.1rem; color: var(--text-secondary); }
 .display-row {
   display: flex;
   align-items: center;
@@ -2162,5 +2167,5 @@
 .display-exit:hover { opacity: 1; }
 @media (max-width: 900px) {
   .display-mode { grid-template-columns: 1fr; padding: 24px; overflow: auto; }
-  .display-list-2col { grid-template-columns: 1fr; }
+  .display-list-2col, .display-list-3col { grid-template-columns: 1fr; grid-auto-flow: row; }
 }
