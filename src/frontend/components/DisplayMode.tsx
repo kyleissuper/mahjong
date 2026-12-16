@@ -68,7 +68,11 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
           <DateFilterPills value={dateFilter} onChange={onDateFilterChange} />
         </header>
         <div className={`display-list display-list-${cols}col`}
-          style={{ gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, minmax(0, 1fr))` }}>
+          style={{
+            gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, minmax(0, 1fr))`,
+            // Rows share the height, but the block never grows past a comfortable row size.
+            maxHeight: `${Math.ceil(rows.length / cols) * 122}px`,
+          }}>
           {rows.map((entry, i) => (
             <div key={entry.name} className={`display-row ${entry.score > 0 ? 'pos' : entry.score < 0 ? 'neg' : ''}`}>
               <span className="display-rank">{i + 1}</span>

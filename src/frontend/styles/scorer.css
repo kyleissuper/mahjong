@@ -2123,9 +2123,9 @@
   color: var(--text);
 }
 .display-head .history-date-btn { font-size: 1rem; padding: 8px 18px; }
-/* Rows share the height below the header, so a 4-player board fills the
-   screen with big rows and a 22-player board with compact ones. Text scales
-   with the row: --display-row-text is set per column count below. */
+/* Rows share the height below the header up to a comfortable cap, and the
+   list is centred in what is left, so a 4-player board sits balanced on the
+   screen rather than piled at the top. Text stays a fixed TV size. */
 .display-list {
   flex: 1;
   min-height: 0;
@@ -2133,35 +2133,33 @@
   grid-template-columns: 1fr;
   gap: 10px;
   grid-auto-flow: column;
-  --display-row-text-max: 3.4rem;
+  margin: auto 0; /* centre the block in the space below the header */
+  --display-row-text: 2.1rem;
 }
-.display-list-2col { grid-template-columns: 1fr 1fr; column-gap: 24px; --display-row-text-max: 2.6rem; }
-.display-list-3col { grid-template-columns: 1fr 1fr 1fr; column-gap: 20px; gap: 8px; --display-row-text-max: 1.7rem; }
+.display-list-2col { grid-template-columns: 1fr 1fr; column-gap: 24px; --display-row-text: 1.9rem; }
+.display-list-3col { grid-template-columns: 1fr 1fr 1fr; column-gap: 20px; gap: 8px; --display-row-text: 1.5rem; }
 .display-row {
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 0 26px;
   min-height: 56px;
-  max-height: 200px;
+  max-height: 112px;
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--card-shadow);
-  /* Text is sized from the row's own height (cqh), so taller rows get
-     bigger names, capped per column count so nothing overflows. */
-  container-type: size;
 }
 .display-list-3col .display-row { padding: 0 18px; gap: 12px; }
 .display-rank {
   width: 48px;
-  font-size: clamp(0.95rem, 24cqh, 1.6rem);
+  font-size: 1.3rem;
   font-weight: 600;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 .display-list-3col .display-rank { width: 36px; }
-.display-name { flex: 1; font-size: clamp(1.3rem, 40cqh, var(--display-row-text-max)); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.display-score { font-size: clamp(1.3rem, 40cqh, var(--display-row-text-max)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.display-name { flex: 1; font-size: var(--display-row-text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.display-score { font-size: var(--display-row-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .display-row.pos .display-score { color: #2d8366; }
 .display-row.neg .display-score { color: #c44; }
 .display-empty { color: var(--text-secondary); font-size: 1.4rem; padding: 24px 0; }
