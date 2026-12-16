@@ -56,7 +56,6 @@ export function DisplayMode({ code, leaderboard, dateFilter, onDateFilterChange,
       <div className="display-mode display-mode-empty">
         <div className="display-empty">
           <JoinCard code={code} />
-          <p className="display-empty-caption">The leaderboard appears here after the first hand</p>
         </div>
         {exit}
       </div>

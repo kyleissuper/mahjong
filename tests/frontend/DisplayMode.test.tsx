@@ -36,7 +36,6 @@ describe('DisplayMode', () => {
     render(<DisplayMode code="K7M2P" leaderboard={[]} dateFilter="day" onDateFilterChange={noop} onExit={noop} />);
     expect(document.querySelector('.display-row')).toBeNull();
     expect(screen.queryByText('Leaderboard')).toBeNull();
-    expect(screen.getByText('The leaderboard appears here after the first hand')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('K7M2P')).toBeInTheDocument());
   });
 

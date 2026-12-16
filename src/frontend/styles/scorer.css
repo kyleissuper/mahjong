@@ -2110,8 +2110,7 @@
 
 /* Before the first hand: the join card alone, centred. */
 .display-mode-empty { grid-template-columns: 1fr; place-items: center; }
-.display-empty { display: flex; flex-direction: column; align-items: center; gap: 22px; width: min(480px, 100%); }
-.display-empty-caption { font-size: 1.1rem; color: var(--text-secondary); }
+.display-empty { width: min(480px, 100%); }
 .display-exit {
   position: absolute;
   right: 20px;
