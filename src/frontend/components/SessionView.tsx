@@ -11,7 +11,7 @@ import { filterHistory, type DateFilter } from '../../mahjong/history.ts';
 import { leaderboardFromHands } from '../../mahjong/leaderboard.ts';
 import { RULE_LABELS } from '../../mahjong/scoring/engine.ts';
 import { DateFilterPills } from './DateFilterPills.tsx';
-import { DisplayMode, JoinPanel } from './DisplayMode.tsx';
+import { DisplayMode } from './DisplayMode.tsx';
 import { HamburgerIcon, BackArrowIcon, PlusIcon, PhotoIcon } from './Icons.tsx';
 import * as api from '../lib/api.ts';
 import '../styles/scorer.css';
@@ -33,16 +33,14 @@ export function SessionView() {
   const scorerBackRef = useRef<(() => void) | null>(null);
   const [expandTimestamp, setExpandHandTimestamp] = useState<string | null>(null);
   const [drawerClosing, setDrawerClosing] = useState(false);
-  // ?display opens the big-screen view directly (bookmark it on the TV).
-  // PROTOTYPE: ?display=sidebar / ?display=strip preview the other two options.
-  const [displayParam, setDisplayParam] = useState<string | null>(() => new URLSearchParams(location.search).get('display'));
-  const displayMode = displayParam !== null && displayParam !== 'sidebar' && displayParam !== 'strip';
-  const emptyVariant = new URLSearchParams(location.search).get('empty') as 'hero' | 'steps' | 'alltime' | 'code' | 'waiting' | 'last' | 'minimal' | null;
+  // ?display opens the big-screen view directly, so the TV can bookmark it and
+  // a refresh lands back in it.
+  const [displayMode, setDisplayModeState] = useState(() => new URLSearchParams(location.search).has('display'));
   function setDisplayMode(on: boolean) {
     const url = new URL(location.href);
     if (on) url.searchParams.set('display', ''); else url.searchParams.delete('display');
     history.replaceState(null, '', url.pathname + (url.search === '?display=' ? '?display' : url.search));
-    setDisplayParam(on ? '' : null);
+    setDisplayModeState(on);
   }
 
   const { data: handsData, mutate: mutateHands } = useSWR('all-hands', () => api.getAllHands());
@@ -108,8 +106,6 @@ export function SessionView() {
   if (displayMode) {
     return (
       <DisplayMode code={code} leaderboard={leaderboard}
-        allTimeLeaderboard={leaderboardFromHands(allHands)} allHands={allHands}
-        emptyVariant={emptyVariant ?? undefined}
         dateFilter={leaderboardDateFilter} onDateFilterChange={setLeaderboardDateFilter}
         onExit={() => { setDisplayMode(false); setView('leaderboard'); }} />
     );
@@ -180,8 +176,6 @@ export function SessionView() {
 
       {view === 'leaderboard' && (
         <div className={`scorer ${isExpired ? '' : 'scorer-has-fab'}`}>
-          {displayParam === 'sidebar' && <div className="join-aside"><JoinPanel code={code} variant="card" /></div>}
-          {displayParam === 'strip' && <div className="leaderboard" style={{ paddingBottom: 0 }}><JoinPanel code={code} variant="strip" /></div>}
           <LeaderboardTab leaderboard={leaderboard}
             dateFilter={leaderboardDateFilter} onDateFilterChange={setLeaderboardDateFilter}
             onPlayerClick={(name) => {

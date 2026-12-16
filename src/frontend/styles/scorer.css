@@ -2012,88 +2012,31 @@
   padding-bottom: 88px;
 }
 
-/* === Join panel (QR + link), shared by display mode, sidebar and strip === */
-
-.join-panel {
+/* === Join card (QR + host + code), used by display mode === */
+.join-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  gap: 18px;
+  width: 100%;
+  padding: 36px 36px 32px;
+  border-radius: 20px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
   box-shadow: var(--card-shadow);
 }
-.join-panel-title {
-  font-family: 'DM Serif Display', serif;
-  color: var(--text);
-}
-.join-panel-qr svg { display: block; width: 100%; height: auto; }
-.join-panel-url {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
-  color: var(--accent-text);
-  letter-spacing: 0.02em;
-  word-break: break-all;
-}
-.join-panel-or { color: var(--text-secondary); }
-.join-panel-code {
+.join-card-qr { width: min(360px, 100%); padding: 6px; }
+.join-card-qr svg { display: block; width: 100%; height: auto; }
+.join-card-host { font-size: 1.35rem; font-weight: 500; color: var(--text-secondary); }
+.join-card-code {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
+  font-size: 3rem;
+  line-height: 1;
   letter-spacing: 0.18em;
   color: var(--text);
 }
 
-.join-panel-tv { padding: 36px 36px 32px; gap: 14px; width: 100%; }
-.join-panel-tv .join-panel-title { font-size: 2rem; }
-.join-panel-tv .join-panel-qr { width: min(360px, 100%); padding: 6px; }
-.join-panel-tv .join-panel-url { font-size: 1.25rem; }
-.join-panel-tv .join-panel-or { font-size: 1.05rem; margin-top: 6px; }
-.join-panel-tv .join-panel-code { font-size: 2.6rem; line-height: 1; }
-
-.join-panel-card { padding: 20px 20px 18px; gap: 8px; width: 290px; }
-.join-panel-card .join-panel-title { font-size: 1.15rem; }
-.join-panel-card .join-panel-qr { width: 180px; padding: 4px; }
-.join-panel-card .join-panel-url { font-size: 0.72rem; }
-.join-panel-card .join-panel-or { font-size: 0.72rem; }
-.join-panel-card .join-panel-code { font-size: 1.4rem; line-height: 1; }
-
-/* Option B: on a wide screen the leaderboard keeps its phone layout and the
-   join card sits beside it. Phones never see it. */
-.join-aside {
-  display: none;
-  position: fixed;
-  top: 76px;
-  left: calc(50% + 230px);
-  z-index: 50;
-}
-@media (min-width: 960px) { .join-aside { display: block; } }
-
-/* Option C: compact strip above the list, every screen size. */
-.join-strip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.join-strip-qr { width: 56px; height: 56px; flex-shrink: 0; }
-.join-strip-qr svg { display: block; width: 100%; height: 100%; }
-.join-strip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.join-strip-url {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent-text);
-  word-break: break-all;
-}
-.join-strip-hint { font-size: 0.72rem; color: var(--text-secondary); }
-.join-strip-hint b { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: var(--text); }
-
-/* === Option A: display mode (TV / projector) === */
+/* === Display mode (TV / projector) === */
 
 .display-mode {
   position: fixed;
@@ -2162,63 +2105,13 @@
 .display-score { font-size: var(--display-row-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .display-row.pos .display-score { color: #2d8366; }
 .display-row.neg .display-score { color: #c44; }
-.display-empty { color: var(--text-secondary); font-size: 1.4rem; padding: 24px 0; }
 .display-more { margin-top: 14px; font-size: 1.1rem; color: var(--text-secondary); }
 .display-side { display: flex; align-items: center; justify-content: center; }
 
-/* Empty-state ideas (prototype) */
-.display-mode-hero { grid-template-columns: 1fr; place-items: center; }
-.display-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; max-width: 640px; }
-.display-hero .display-title { font-size: 3.4rem; }
-.display-hero-sub { font-size: 1.25rem; color: var(--text-secondary); max-width: 520px; margin-bottom: 10px; }
-.display-hero .join-panel-tv { width: 100%; }
-.display-hero-caption { font-size: 1.1rem; color: var(--text-secondary); margin-top: 6px; }
-/* 'code' idea: QR and a very large code side by side, no card. */
-.display-join { display: flex; align-items: center; gap: 72px; }
-.display-join-qr { width: 420px; padding: 18px; background: #fff; border-radius: 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
-.display-join-qr svg { display: block; width: 100%; height: auto; }
-.display-join-text { display: flex; flex-direction: column; gap: 14px; }
-.display-join-text .display-title { font-size: 3.6rem; margin-bottom: 8px; }
-.display-join-url { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 1.6rem; color: var(--accent-text); }
-.display-join-or { font-size: 1.15rem; color: var(--text-secondary); margin-top: 10px; }
-.display-join-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 6rem; line-height: 1; letter-spacing: 0.16em; color: var(--text); }
-/* 'last' idea: a one-line recap of the previous session under the card. */
-.display-last { display: flex; align-items: center; gap: 22px; margin-top: 10px; font-size: 1.15rem; color: var(--text-secondary); flex-wrap: wrap; justify-content: center; }
-.display-last-label { font-weight: 600; color: var(--text); }
-.display-last-row { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
-.display-last-rank { width: 24px; height: 24px; border-radius: 50%; background: var(--border); font-size: 0.85rem; font-weight: 700; display: inline-grid; place-items: center; color: var(--text-secondary); }
-.display-last-row b { font-family: 'JetBrains Mono', monospace; }
-.display-last-row b.pos { color: var(--accent-text); }
-.display-last-row b.neg { color: var(--red-accent); }
-.display-notice {
-  margin: -8px 0 16px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--accent-subtle);
-  color: var(--accent-text);
-  font-size: 1.1rem;
-}
-.display-steps { list-style: none; display: flex; flex-direction: column; gap: 20px; margin: auto 0; max-width: 720px; }
-.display-step {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 26px 30px;
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-}
-.display-step-n {
-  flex-shrink: 0;
-  width: 56px; height: 56px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 50%;
-  background: #2d8366; color: #fff;
-  font-size: 1.6rem; font-weight: 600;
-}
-.display-step div { display: flex; flex-direction: column; gap: 4px; }
-.display-step b { font-size: 1.7rem; font-weight: 500; }
-.display-step div span { font-size: 1.1rem; color: var(--text-secondary); }
+/* Before the first hand: the join card alone, centred. */
+.display-mode-empty { grid-template-columns: 1fr; place-items: center; }
+.display-empty { display: flex; flex-direction: column; align-items: center; gap: 22px; width: min(480px, 100%); }
+.display-empty-caption { font-size: 1.1rem; color: var(--text-secondary); }
 .display-exit {
   position: absolute;
   right: 20px;

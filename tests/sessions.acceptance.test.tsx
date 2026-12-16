@@ -65,7 +65,7 @@ async function renderSessionView(code: string) {
   );
 
   await waitFor(() => {
-    expect(document.querySelector('.scorer') ?? document.querySelector('.session-view')).toBeTruthy();
+    expect(document.querySelector('.scorer') ?? document.querySelector('.session-view') ?? document.querySelector('.display-mode')).toBeTruthy();
   });
 }
 
@@ -499,6 +499,42 @@ describe('Live updates', () => {
     await waitFor(() => {
       expect(screen.getByText('Kyle')).toBeDefined();
     });
+  });
+});
+
+describe('Display mode', () => {
+  afterEach(() => history.replaceState(null, '', '/'));
+
+  it('opens from the drawer, updates live, and exits with Escape', async () => {
+    backend.addSession('TEST1');
+    await renderSessionView('TEST1');
+
+    await navigateToTab('Show on TV');
+    expect(document.querySelector('.display-mode')).toBeTruthy();
+    expect(document.querySelector('.scorer-appbar')).toBeNull();
+    expect(location.search).toBe('?display');
+    // No hands yet: just the join card.
+    expect(screen.getByText('TEST1')).toBeDefined();
+    expect(document.querySelector('.display-row')).toBeNull();
+
+    const hand = computeScoredHand({ melds: dragonPongMelds }, discardWin('Kyle', 'Ming', 'Ming'));
+    backend.addHand('TEST1', hand);
+    await act(async () => { backend.broadcastWs({ type: 'hands-changed' }); });
+    await waitFor(() => expect(document.querySelectorAll('.display-row').length).toBe(2));
+    expect(document.querySelector('.display-row')!.textContent).toContain('Kyle');
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('.display-mode')).toBeNull());
+    expect(location.search).toBe('');
+    expect(document.querySelector('.scorer-appbar')).toBeTruthy();
+  });
+
+  it('starts in display mode when the URL has ?display', async () => {
+    history.replaceState(null, '', '/?display');
+    backend.addSession('TEST1');
+    await renderSessionView('TEST1');
+    await waitFor(() => expect(document.querySelector('.display-mode')).toBeTruthy());
+    expect(document.querySelector('.scorer-appbar')).toBeNull();
   });
 });
 
