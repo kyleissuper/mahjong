@@ -2011,3 +2011,156 @@
 .scorer-has-fab {
   padding-bottom: 88px;
 }
+
+/* === Join panel (QR + link), shared by display mode, sidebar and strip === */
+
+.join-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+.join-panel-title {
+  font-family: 'DM Serif Display', serif;
+  color: var(--text);
+}
+.join-panel-qr svg { display: block; width: 100%; height: auto; }
+.join-panel-url {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: var(--accent-text);
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+.join-panel-or { color: var(--text-secondary); }
+.join-panel-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--text);
+}
+
+.join-panel-tv { padding: 36px 36px 32px; gap: 14px; width: 100%; }
+.join-panel-tv .join-panel-title { font-size: 2rem; }
+.join-panel-tv .join-panel-qr { width: min(360px, 100%); padding: 6px; }
+.join-panel-tv .join-panel-url { font-size: 1.25rem; }
+.join-panel-tv .join-panel-or { font-size: 1.05rem; margin-top: 6px; }
+.join-panel-tv .join-panel-code { font-size: 2.6rem; line-height: 1; }
+
+.join-panel-card { padding: 20px 20px 18px; gap: 8px; width: 290px; }
+.join-panel-card .join-panel-title { font-size: 1.15rem; }
+.join-panel-card .join-panel-qr { width: 180px; padding: 4px; }
+.join-panel-card .join-panel-url { font-size: 0.72rem; }
+.join-panel-card .join-panel-or { font-size: 0.72rem; }
+.join-panel-card .join-panel-code { font-size: 1.4rem; line-height: 1; }
+
+/* Option B: on a wide screen the leaderboard keeps its phone layout and the
+   join card sits beside it. Phones never see it. */
+.join-aside {
+  display: none;
+  position: fixed;
+  top: 76px;
+  left: calc(50% + 230px);
+  z-index: 50;
+}
+@media (min-width: 960px) { .join-aside { display: block; } }
+
+/* Option C: compact strip above the list, every screen size. */
+.join-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.join-strip-qr { width: 56px; height: 56px; flex-shrink: 0; }
+.join-strip-qr svg { display: block; width: 100%; height: 100%; }
+.join-strip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.join-strip-url {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  word-break: break-all;
+}
+.join-strip-hint { font-size: 0.72rem; color: var(--text-secondary); }
+.join-strip-hint b { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: var(--text); }
+
+/* === Option A: display mode (TV / projector) === */
+
+.display-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  grid-template-columns: 1fr minmax(360px, 480px);
+  gap: 48px;
+  padding: 48px 56px;
+  background: var(--bg);
+  overflow: hidden;
+  user-select: none;
+}
+.display-board { min-width: 0; display: flex; flex-direction: column; }
+.display-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.display-title {
+  font-family: 'DM Serif Display', serif;
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--text);
+}
+.display-head .history-date-btn { font-size: 1rem; padding: 8px 18px; }
+.display-list { display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start; }
+.display-list-2col { grid-template-columns: 1fr 1fr; column-gap: 24px; grid-auto-flow: column; }
+.display-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 26px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.display-rank {
+  width: 44px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.display-name { flex: 1; font-size: 1.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.display-score { font-size: 1.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.display-row.pos .display-score { color: #2d8366; }
+.display-row.neg .display-score { color: #c44; }
+.display-empty { color: var(--text-secondary); font-size: 1.4rem; padding: 24px 0; }
+.display-side { display: flex; align-items: flex-start; justify-content: center; }
+.display-exit {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  border: none;
+  background: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: pointer;
+}
+.display-exit:hover { opacity: 1; }
+@media (max-width: 900px) {
+  .display-mode { grid-template-columns: 1fr; padding: 24px; overflow: auto; }
+  .display-list-2col { grid-template-columns: 1fr; }
+}

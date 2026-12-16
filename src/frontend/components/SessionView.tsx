@@ -11,6 +11,7 @@ import { filterHistory, type DateFilter } from '../../mahjong/history.ts';
 import { leaderboardFromHands } from '../../mahjong/leaderboard.ts';
 import { RULE_LABELS } from '../../mahjong/scoring/engine.ts';
 import { DateFilterPills } from './DateFilterPills.tsx';
+import { DisplayMode, JoinPanel } from './DisplayMode.tsx';
 import { HamburgerIcon, BackArrowIcon, PlusIcon, PhotoIcon } from './Icons.tsx';
 import * as api from '../lib/api.ts';
 import '../styles/scorer.css';
@@ -32,6 +33,16 @@ export function SessionView() {
   const scorerBackRef = useRef<(() => void) | null>(null);
   const [expandTimestamp, setExpandHandTimestamp] = useState<string | null>(null);
   const [drawerClosing, setDrawerClosing] = useState(false);
+  // ?display opens the big-screen view directly (bookmark it on the TV).
+  // PROTOTYPE: ?display=sidebar / ?display=strip preview the other two options.
+  const [displayParam, setDisplayParam] = useState<string | null>(() => new URLSearchParams(location.search).get('display'));
+  const displayMode = displayParam !== null && displayParam !== 'sidebar' && displayParam !== 'strip';
+  function setDisplayMode(on: boolean) {
+    const url = new URL(location.href);
+    if (on) url.searchParams.set('display', ''); else url.searchParams.delete('display');
+    history.replaceState(null, '', url.pathname + (url.search === '?display=' ? '?display' : url.search));
+    setDisplayParam(on ? '' : null);
+  }
 
   const { data: handsData, mutate: mutateHands } = useSWR('all-hands', () => api.getAllHands());
   const allHands: ScoredHand[] = handsData?.hands ?? [];
@@ -93,10 +104,19 @@ export function SessionView() {
     }, 200);
   }
 
+  if (displayMode) {
+    return (
+      <DisplayMode code={code} leaderboard={leaderboard}
+        dateFilter={leaderboardDateFilter} onDateFilterChange={setLeaderboardDateFilter}
+        onExit={() => { setDisplayMode(false); setView('leaderboard'); }} />
+    );
+  }
+
   return (
     <div className="session-view">
       <Drawer open={drawerOpen} closing={drawerClosing} onClose={closeDrawer}
-        code={code} currentView={view} onNavigate={navigateTo} onLeave={leave} />
+        code={code} currentView={view} onNavigate={navigateTo} onLeave={leave}
+        onDisplayMode={() => setDisplayMode(true)} />
 
       <div className="scorer-appbar">
         <div className="scorer-appbar-left">
@@ -157,6 +177,8 @@ export function SessionView() {
 
       {view === 'leaderboard' && (
         <div className={`scorer ${isExpired ? '' : 'scorer-has-fab'}`}>
+          {displayParam === 'sidebar' && <div className="join-aside"><JoinPanel code={code} variant="card" /></div>}
+          {displayParam === 'strip' && <div className="leaderboard" style={{ paddingBottom: 0 }}><JoinPanel code={code} variant="strip" /></div>}
           <LeaderboardTab leaderboard={leaderboard}
             dateFilter={leaderboardDateFilter} onDateFilterChange={setLeaderboardDateFilter}
             onPlayerClick={(name) => {
@@ -195,9 +217,10 @@ export function SessionView() {
 // --- Child components ---
 
 
-function Drawer({ open, closing, onClose, code, currentView, onNavigate, onLeave }: {
+function Drawer({ open, closing, onClose, code, currentView, onNavigate, onLeave, onDisplayMode }: {
   open: boolean; closing?: boolean; onClose: () => void; code: string;
   currentView: string; onNavigate: (v: 'scorer' | 'leaderboard' | 'hands' | 'rules') => void; onLeave: () => void;
+  onDisplayMode: () => void;
 }) {
   if (!open) return null;
 
@@ -226,6 +249,7 @@ function Drawer({ open, closing, onClose, code, currentView, onNavigate, onLeave
           ))}
         </div>
         <div className="drawer-footer">
+          <button className="drawer-item" onClick={onDisplayMode}>Show on TV</button>
           <button className="drawer-item drawer-item-danger" onClick={onLeave}>Leave session</button>
         </div>
       </nav>
