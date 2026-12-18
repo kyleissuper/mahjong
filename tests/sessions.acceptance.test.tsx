@@ -354,13 +354,13 @@ describe('Player dropdown ordering', () => {
     await waitFor(() => {
       const opts = [...document.querySelectorAll('.combo-option')]
         .map(el => el.textContent)
-        .filter(t => t && t !== '+ Add player');
+        .filter(t => t && t !== '+ Add new player');
       expect(opts.length).toBeGreaterThanOrEqual(3);
     });
 
     const options = [...document.querySelectorAll('.combo-option')]
       .map(el => el.textContent)
-      .filter(t => t && t !== '+ Add player');
+      .filter(t => t && t !== '+ Add new player');
 
     // Sarah and Ming should appear before Kyle (they were in the recent hand)
     const sarahIdx = options.indexOf('Sarah');
@@ -368,6 +368,69 @@ describe('Player dropdown ordering', () => {
     const kyleIdx = options.indexOf('Kyle');
     expect(sarahIdx).toBeLessThan(kyleIdx);
     expect(mingIdx).toBeLessThan(kyleIdx);
+  });
+});
+
+describe('Adding a player from the scorer', () => {
+  async function reachWinnerField() {
+    await enterMeld(['Rd', 'Rd', 'Rd'], false);
+    await enterMeld(['1b', '2b', '3b'], true);
+    await enterMeld(['4b', '5b', '6b'], true);
+    await enterMeld(['7d', '8d', '9d'], true);
+    await enterMeld(['5b', '5b'], true);
+    await scoreAndPickWin('8 Dots');
+    const row = screen.getByText('Winner').closest('.scorer-step-row') as HTMLElement;
+    return within(row).getByRole('textbox');
+  }
+
+  it('offers to add a typed name and selects it on one tap', async () => {
+    backend.addSession('TEST1');
+    backend.addPlayer('Kyle');
+    await renderSessionView('TEST1');
+    const input = await reachWinnerField();
+
+    await user.click(input);
+    await user.type(input, 'Zara');
+    const addRow = await screen.findByText('+ Add “Zara”');
+    expect(screen.queryByText('No matches')).toBeNull();
+
+    await user.click(addRow);
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe('Zara'));
+    const { players } = await backend.getPlayers();
+    expect(players.map(p => p.name)).toContain('Zara');
+  });
+
+  it('does not offer to add a name that already exists in another case', async () => {
+    backend.addSession('TEST1');
+    backend.addPlayer('Kyle');
+    await renderSessionView('TEST1');
+    const input = await reachWinnerField();
+
+    await user.click(input);
+    await user.type(input, 'kyle');
+    await screen.findByText('Kyle');
+    expect(screen.queryByText('+ Add “kyle”')).toBeNull();
+  });
+
+  it('pins Add new player first and shows a taken-name error under the field', async () => {
+    backend.addSession('TEST1');
+    backend.addPlayer('Kyle');
+    await renderSessionView('TEST1');
+    const input = await reachWinnerField();
+
+    await user.click(input);
+    await waitFor(() => expect(document.querySelector('.combo-option')!.textContent).toBe('+ Add new player'));
+    await user.click(screen.getByText('+ Add new player'));
+
+    const nameBox = screen.getByPlaceholderText("New player's name");
+    await user.type(nameBox, 'Kyle');
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    const err = await screen.findByRole('alert');
+    expect(err.textContent).toContain('already taken');
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByPlaceholderText('Pick or add a player')).toBeInTheDocument();
   });
 });
 
