@@ -709,12 +709,17 @@ function PlayerSelect({ label, value, options, exclude, sortHint, onChange, onAd
 
   useEffect(() => { setHighlight(0); }, [query]);
 
-  async function handleAdd(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newName.trim() || !onAddPlayer) return;
+  const typed = query.trim();
+  // Offer to add what was typed unless that name already exists (any case),
+  // so a misspelling of a regular doesn't quietly become a second player.
+  const typedExists = !!typed && baseList.some(p => p.name.toLowerCase() === typed.toLowerCase());
+  const offerAddTyped = !!onAddPlayer && !!typed && !typedExists;
+
+  async function addName(name: string) {
+    if (!name.trim() || !onAddPlayer) return;
     setAddError(null);
     try {
-      const added = await onAddPlayer(newName.trim());
+      const added = await onAddPlayer(name.trim());
       invalidate();
       select(added);
       setNewName('');
@@ -724,56 +729,60 @@ function PlayerSelect({ label, value, options, exclude, sortHint, onChange, onAd
     }
   }
 
-  if (adding) {
-    return (
+  return (
+    <div className="scorer-field">
       <div className="scorer-step-row">
         {label && <span className="scorer-field-label">{label}</span>}
-        <form className="scorer-add-player" onSubmit={handleAdd}>
-          <input className="scorer-add-player-input" type="text" placeholder="Name"
-            value={newName} onChange={e => setNewName(e.target.value)} maxLength={20} autoFocus />
-          <button className="scorer-btn scorer-btn-primary scorer-add-player-btn" type="submit">Add</button>
-          <button className="scorer-btn-text" type="button" onClick={() => { setAdding(false); setAddError(null); }}>Cancel</button>
-        </form>
-        {addError && <p className="landing-error" style={{ marginTop: 4 }}>{addError}</p>}
-      </div>
-    );
-  }
-
-  return (
-    <div className="scorer-step-row">
-      {label && <span className="scorer-field-label">{label}</span>}
-      <div className="combo" ref={ref}>
-        <input className="combo-input" ref={inputRef}
-          placeholder={value?.name || 'Search players...'}
-          value={open ? query : (value?.name || '')}
-          onFocus={() => { setOpen(true); setQuery(''); }}
-          onChange={e => { setQuery(e.target.value); setOpen(true); }}
-          onKeyDown={handleKeyDown} />
-        {value && !open && (
-          <button className="combo-clear" onClick={() => { onChange(undefined); inputRef.current?.focus(); }}
-            aria-label="Clear">×</button>
-        )}
-        {open && (
-          <div className="combo-dropdown">
-            {filtered.map((p, i) => (
-              <div key={p.id} className={`combo-option ${i === highlight ? 'combo-option-active' : ''}`}
-                onMouseEnter={() => setHighlight(i)}
-                onMouseDown={e => { e.preventDefault(); select(p); }}>
-                {p.name}
-              </div>
-            ))}
-            {filtered.length === 0 && (
-              <div className="combo-empty">No matches</div>
+        {adding ? (
+          <form className="scorer-add-player" onSubmit={e => { e.preventDefault(); addName(newName); }}>
+            <input className="scorer-add-player-input" type="text" placeholder="New player's name"
+              value={newName} onChange={e => { setNewName(e.target.value); setAddError(null); }} maxLength={20} autoFocus />
+            <button className="scorer-btn scorer-btn-primary scorer-add-player-btn" type="submit" disabled={!newName.trim()}>Add</button>
+            <button className="scorer-add-player-cancel" type="button" aria-label="Cancel"
+              onClick={() => { setAdding(false); setNewName(''); setAddError(null); }}>×</button>
+          </form>
+        ) : (
+          <div className="combo" ref={ref}>
+            <input className="combo-input" ref={inputRef}
+              placeholder={value?.name || (onAddPlayer ? 'Pick or add a player' : 'Search players...')}
+              value={open ? query : (value?.name || '')}
+              onFocus={() => { setOpen(true); setQuery(''); }}
+              onChange={e => { setQuery(e.target.value); setOpen(true); setAddError(null); }}
+              onKeyDown={handleKeyDown} />
+            {value && !open && (
+              <button className="combo-clear" onClick={() => { onChange(undefined); inputRef.current?.focus(); }}
+                aria-label="Clear">×</button>
             )}
-            {onAddPlayer && (
-              <div className="combo-option combo-add"
-                onMouseDown={e => { e.preventDefault(); setOpen(false); setAdding(true); }}>
-                + Add player
+            {open && (
+              <div className="combo-dropdown">
+                {offerAddTyped && (
+                  <div className="combo-option combo-add"
+                    onMouseDown={e => { e.preventDefault(); setOpen(false); addName(typed); }}>
+                    + Add &ldquo;{typed}&rdquo;
+                  </div>
+                )}
+                {onAddPlayer && !typed && (
+                  <div className="combo-option combo-add"
+                    onMouseDown={e => { e.preventDefault(); setOpen(false); setQuery(''); setAdding(true); }}>
+                    + Add new player
+                  </div>
+                )}
+                {filtered.map((p, i) => (
+                  <div key={p.id} className={`combo-option ${i === highlight ? 'combo-option-active' : ''}`}
+                    onMouseEnter={() => setHighlight(i)}
+                    onMouseDown={e => { e.preventDefault(); select(p); }}>
+                    {p.name}
+                  </div>
+                ))}
+                {filtered.length === 0 && !offerAddTyped && (
+                  <div className="combo-empty">No matches</div>
+                )}
               </div>
             )}
           </div>
         )}
       </div>
+      {addError && <p className="scorer-add-error" role="alert">{addError}</p>}
     </div>
   );
 }

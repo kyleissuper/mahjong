@@ -643,11 +643,13 @@
   display: flex;
   gap: 6px;
   flex: 1;
+  min-width: 0;
   align-items: center;
 }
 
 .scorer-add-player-input {
   flex: 1;
+  min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -663,6 +665,28 @@
   box-shadow: 0 0 0 2px rgba(45,131,102,0.15);
 }
 
+.scorer-add-player-cancel {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+/* Field = row + anything that must sit under it, so an error never gets
+   pushed off the right edge of a phone as a flex sibling. */
+.scorer-field { display: flex; flex-direction: column; margin-bottom: 6px; }
+.scorer-field:last-child { margin-bottom: 0; }
+.scorer-field > .scorer-step-row { margin-bottom: 0; }
+.scorer-step-group .scorer-field { margin-bottom: 0; }
+.scorer-add-error {
+  margin: 4px 0 0 68px;
+  font-size: 0.78rem;
+  color: var(--red-accent);
+}
 .scorer-add-player-btn {
   padding: 8px 12px;
   font-size: 0.8rem;
