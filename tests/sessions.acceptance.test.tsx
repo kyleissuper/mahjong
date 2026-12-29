@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, cleanup, waitFor, act } from '@testing-library/react';
+import { render, screen, within, cleanup, waitFor, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, useEffect } from 'react';
 import { SWRConfig } from 'swr';
@@ -393,11 +393,36 @@ describe('Adding a player from the scorer', () => {
     await user.type(input, 'Zara');
     const addRow = await screen.findByText('+ Add “Zara”');
     expect(screen.queryByText('No matches')).toBeNull();
+    // The typed-name row sits last so name rows never shift under a tap.
+    const rows = [...document.querySelectorAll('.combo-option')];
+    expect(rows[rows.length - 1]).toBe(addRow);
 
     await user.click(addRow);
     await waitFor(() => expect((input as HTMLInputElement).value).toBe('Zara'));
     const { players } = await backend.getPlayers();
     expect(players.map(p => p.name)).toContain('Zara');
+  });
+
+  it('lists matches above the typed-name row and ignores hover', async () => {
+    backend.addSession('TEST1');
+    backend.addPlayer('Kyle');
+    backend.addPlayer('Kylie');
+    await renderSessionView('TEST1');
+    const input = await reachWinnerField();
+
+    await user.click(input);
+    await user.type(input, 'Kyl');
+    await screen.findByText('+ Add “Kyl”');
+    await screen.findByText('Kylie');
+    const texts = [...document.querySelectorAll('.combo-option')].map(el => el.textContent);
+    expect(texts.indexOf('Kyle')).toBeLessThan(texts.indexOf('+ Add “Kyl”'));
+    expect(texts.indexOf('Kylie')).toBeLessThan(texts.indexOf('+ Add “Kyl”'));
+
+    // Hovering a row must not move the highlight (iOS would swallow the tap).
+    const kylie = screen.getByText('Kylie');
+    fireEvent.mouseEnter(kylie);
+    fireEvent.mouseOver(kylie);
+    expect(kylie.classList.contains('combo-option-active')).toBe(false);
   });
 
   it('does not offer to add a name that already exists in another case', async () => {

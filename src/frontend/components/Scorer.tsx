@@ -755,27 +755,30 @@ function PlayerSelect({ label, value, options, exclude, sortHint, onChange, onAd
             )}
             {open && (
               <div className="combo-dropdown">
-                {offerAddTyped && (
-                  <div className="combo-option combo-add"
-                    onMouseDown={e => { e.preventDefault(); setOpen(false); addName(typed); }}>
-                    + Add &ldquo;{typed}&rdquo;
-                  </div>
-                )}
                 {onAddPlayer && !typed && (
                   <div className="combo-option combo-add"
                     onMouseDown={e => { e.preventDefault(); setOpen(false); setQuery(''); setAdding(true); }}>
                     + Add new player
                   </div>
                 )}
+                {/* No hover highlight: iOS treats a tap whose hover changes the page
+                    as hover only, so the first tap on a row would not select it. */}
                 {filtered.map((p, i) => (
                   <div key={p.id} className={`combo-option ${i === highlight ? 'combo-option-active' : ''}`}
-                    onMouseEnter={() => setHighlight(i)}
                     onMouseDown={e => { e.preventDefault(); select(p); }}>
                     {p.name}
                   </div>
                 ))}
                 {filtered.length === 0 && !offerAddTyped && (
                   <div className="combo-empty">No matches</div>
+                )}
+                {/* Last, so the name rows above it stay put when it appears or
+                    disappears as search results land under a moving finger. */}
+                {offerAddTyped && (
+                  <div className="combo-option combo-add"
+                    onMouseDown={e => { e.preventDefault(); setOpen(false); addName(typed); }}>
+                    + Add &ldquo;{typed}&rdquo;
+                  </div>
                 )}
               </div>
             )}

@@ -512,13 +512,11 @@ function PlayerFilter({ value, options, onChange }: {
       {open && (
         <div className="combo-dropdown">
           <div className={`combo-option ${highlight === 0 ? 'combo-option-active' : ''}`}
-            onMouseEnter={() => setHighlight(0)}
             onMouseDown={e => { e.preventDefault(); select(null); }}>
             All players
           </div>
           {filtered.map((p, i) => (
             <div key={p} className={`combo-option ${i + 1 === highlight ? 'combo-option-active' : ''}`}
-              onMouseEnter={() => setHighlight(i + 1)}
               onMouseDown={e => { e.preventDefault(); select(p); }}>
               {p}
             </div>

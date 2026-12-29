@@ -627,6 +627,14 @@
   background: var(--bg);
 }
 
+/* Hover styling only where a real pointer exists: on touch screens a hover
+   effect makes iOS swallow the first tap as a hover. */
+@media (hover: hover) {
+  .combo-option:hover {
+    background: var(--bg);
+  }
+}
+
 .combo-add {
   border-top: 1px solid var(--border);
   color: #2d8366;

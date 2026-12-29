@@ -66,7 +66,6 @@ export function SearchableCombo({ value, options, placeholder, onChange, extraOp
         <div className="combo-dropdown">
           {filtered.map((p, i) => (
             <div key={p} className={`combo-option ${i === highlight ? 'combo-option-active' : ''}`}
-              onMouseEnter={() => setHighlight(i)}
               onMouseDown={e => { e.preventDefault(); select(p); }}>
               {p}
             </div>
@@ -77,7 +76,6 @@ export function SearchableCombo({ value, options, placeholder, onChange, extraOp
           {extraOptions?.map((opt, i) => (
             <div key={opt.label}
               className={`combo-option ${opt.label.startsWith('+') ? 'combo-add' : ''} ${filtered.length + i === highlight ? 'combo-option-active' : ''}`}
-              onMouseEnter={() => setHighlight(filtered.length + i)}
               onMouseDown={e => { e.preventDefault(); opt.onSelect(); setOpen(false); }}>
               {opt.label}
             </div>
