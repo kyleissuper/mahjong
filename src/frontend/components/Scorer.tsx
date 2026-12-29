@@ -661,7 +661,9 @@ function PlayerSelect({ label, value, options, exclude, sortHint, onChange, onAd
   }, [query]);
 
   const useServer = !options;
-  const { players: serverPlayers, invalidate } = usePlayerSearch(debouncedQuery, useServer && open);
+  const { players: serverPlayers, isLoading, invalidate } = usePlayerSearch(debouncedQuery, useServer && open);
+  // Results for what was typed are not in yet: still debouncing, or in flight.
+  const searching = useServer && (query !== debouncedQuery || isLoading);
 
   const baseList = useServer
     ? serverPlayers
@@ -713,7 +715,7 @@ function PlayerSelect({ label, value, options, exclude, sortHint, onChange, onAd
   // Offer to add what was typed unless that name already exists (any case),
   // so a misspelling of a regular doesn't quietly become a second player.
   const typedExists = !!typed && baseList.some(p => p.name.toLowerCase() === typed.toLowerCase());
-  const offerAddTyped = !!onAddPlayer && !!typed && !typedExists;
+  const offerAddTyped = !!onAddPlayer && !!typed && !typedExists && !searching;
 
   async function addName(name: string) {
     if (!name.trim() || !onAddPlayer) return;
